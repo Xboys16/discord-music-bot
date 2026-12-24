@@ -1,0 +1,21 @@
+# Local environment files; keep the template tracked.
+.env
+.env.*
+!.env.example
+
+# Installed dependencies.
+node_modules/
+
+# Local audio library and runtime files.
+music/
+logs/
+*.log
+*.log.*
+npm-debug.log*
+guess-scores.json
+
+# OS/editor artifacts.
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

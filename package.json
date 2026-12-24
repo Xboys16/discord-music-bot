@@ -1,0 +1,42 @@
+{
+  "name": "discord-music-bot",
+  "version": "1.0.0",
+  "description": "A Discord music bot with YouTube playback, local audio, playlists, and a song guessing game.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "discord",
+    "music",
+    "bot",
+    "discordjs"
+  ],
+  "author": "Xboys16",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Xboys16/discord-music-bot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Xboys16/discord-music-bot/issues"
+  },
+  "homepage": "https://github.com/Xboys16/discord-music-bot#readme",
+  "type": "commonjs",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "dependencies": {
+    "@discordjs/opus": "^0.11.0",
+    "@discordjs/voice": "^0.19.2",
+    "@distube/file": "^1.0.1",
+    "@distube/youtube": "^1.1.0",
+    "discord.js": "^14.28.1",
+    "distube": "^5.2.3",
+    "dotenv": "^18.0.10"
+  },
+  "allowScripts": {
+    "@discordjs/opus@0.11.0": true
+  }
+}
