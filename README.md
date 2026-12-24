@@ -1,112 +1,157 @@
 # Discord Music Bot
 
-A Node.js Discord bot that plays YouTube searches and links, uploaded MP3 files, and audio files stored locally. It also provides playlist playback, queue controls, and a song guessing game.
+Bot Discord scris în Node.js pentru redarea muzicii din căutări și linkuri YouTube, fișiere încărcate în Discord și fișiere audio locale. Include playlisturi, controale pentru coadă și un joc de ghicit melodii.
 
-## Features
+## Funcționalități
 
-- Play music from a YouTube search or URL.
-- Play an MP3 attachment uploaded to Discord (up to 25 MB).
-- Play MP3 files and playlists from the local `music/` directory.
-- Show and control the queue, adjust volume, shuffle, and repeat a song, queue, or playlist.
-- Join and leave voice channels; leave automatically after the voice channel has been empty for one minute.
-- Play a local audio clip for the song guessing game and keep a local score table in `guess-scores.json`.
-- Show the current song and upcoming songs with playback buttons.
+- Redare din căutare sau link YouTube prin `/v-play`.
+- Redare MP3 încărcat în Discord (maximum 25 MB) prin `/v-playfile`.
+- Redare fișiere audio și playlisturi locale.
+- Coada de redare, volum, shuffle și repetare melodie/coadă/playlist.
+- Conectare și deconectare din canalul vocal; deconectare automată după un minut fără utilizatori în canal.
+- Joc de ghicit melodii și clasament local.
+- Mesaj cu melodia curentă și butoane de control.
 
-## Commands
+## Cerințe
 
-| Command | Description |
-| --- | --- |
-| `/v-ping` | Check whether the bot is running. |
-| `/v-play melodie` | Play music from a YouTube search or link. |
-| `/v-playfile fisier` | Play an MP3 uploaded to Discord. |
-| `/v-skip` | Skip to the next song. |
-| `/v-pause` | Pause playback. |
-| `/v-resume` | Resume playback. |
-| `/v-stop` | Stop playback and clear the queue. |
-| `/v-queue` | Show the current queue. |
-| `/v-volume nivel` | Set volume from 1 to 100. |
-| `/v-join` | Join your voice channel. |
-| `/v-leave` | Leave the voice channel. |
-| `/v-files` | List local MP3 files. |
-| `/v-local melodie` | Play a local MP3 file. |
-| `/v-localqueue melodie` | Add a local MP3 file to the queue. |
-| `/v-playlists` | List local playlists. |
-| `/v-playlist nume` | Play a local playlist. |
-| `/v-shuffle` | Shuffle the songs remaining in the queue. |
-| `/v-loop mod` | Set repeat mode: off, current song, entire queue, or playlist. |
-| `/v-ghiceste folder` | Start the song guessing game, optionally selecting a local playlist folder. |
-| `/v-clasament` | Show the song guessing game leaderboard. |
-| `/v-stopghicit` | Stop the song guessing game. |
+- Node.js conform versiunii acceptate în `package.json` și npm (în prezent Node.js `^22.22.2`, `^24.15.0` sau `>=26.0.0`).
+- FFmpeg instalat și disponibil în `PATH` sau configurat cu `FFMPEG_PATH`.
+- Aplicație și bot create în Discord Developer Portal.
+- Un server Discord în care botul are permisiuni de mesaje și acces la canalul vocal.
 
-## Requirements
+## 1. Creează botul în Discord Developer Portal
 
-- Node.js version supported by `package.json` and npm.
-- FFmpeg available as `ffmpeg` on `PATH`, or configured with `FFMPEG_PATH`.
-- A Discord application and bot token.
-- A Discord server where the bot can connect to and speak in voice channels. The bot also needs permission to send messages and use application commands.
+1. Deschide [Discord Developer Portal](https://discord.com/developers/applications) și autentifică-te.
+2. Apasă **New Application**, alege un nume și acceptă termenii.
+3. În pagina aplicației, deschide **Bot** și apasă **Add Bot** (dacă botul nu a fost deja creat).
+4. În **Bot**, la **Token**, apasă **Reset Token**/**View Token**, apoi copiază tokenul. Tokenul este parola botului: nu-l publica, nu-l trimite nimănui și nu-l salva în Git. Dacă s-a scurs, regenerează-l imediat.
+5. Tot în **Bot** → **Privileged Gateway Intents**, activează **Message Content Intent** și salvează. Este necesar pentru jocul de ghicit. Celelalte intent-uri privilegiate nu sunt necesare.
 
-## Create and configure the Discord bot
+## 2. Invită botul pe server
 
-1. Create an application in the [Discord Developer Portal](https://discord.com/developers/applications) and add a bot user.
-2. Copy the bot token and put it in `DISCORD_TOKEN` in `.env`. Keep this token private.
-3. Enable the **Message Content Intent** in the bot settings. The bot uses message content for the song guessing game.
-4. Copy the ID of the server where you want the slash commands registered. Enable Developer Mode in Discord, then use **Copy Server ID**. Put it in `GUILD_ID` in `.env`.
-5. Use the OAuth2 URL Generator to invite the bot with the `bot` and `applications.commands` scopes. Grant permissions to view and send messages and to connect to and speak in voice channels.
+1. În Discord, activează **User Settings** → **Advanced** → **Developer Mode**.
+2. Click dreapta pe serverul țintă → **Copy Server ID**. Acesta va fi valoarea `GUILD_ID`.
+3. În Developer Portal, mergi la **OAuth2** → **URL Generator**.
+4. La **Scopes**, bifează `bot` și `applications.commands`.
+5. La **Bot Permissions**, selectează cel puțin:
+   - **View Channels**
+   - **Send Messages**
+   - **Read Message History**
+   - **Connect** și **Speak**
+6. Copiază URL-ul generat, deschide-l în browser, alege serverul și autorizează botul. Trebuie să ai dreptul **Manage Server** pe serverul respectiv.
 
-The bot registers its slash commands in the configured server when it starts.
+> Discord poate afișa alte denumiri pentru permisiuni în funcție de limbă. Pentru comenzile slash, scope-ul `applications.commands` este obligatoriu.
 
-## Install and run
-
-Clone or download the repository, then create `.env` from `.env.example` and fill in the required values.
+## 3. Instalează Node.js și FFmpeg
 
 ### Windows
 
-Install Node.js from [nodejs.org](https://nodejs.org/en/download) and install FFmpeg. Make sure `ffmpeg.exe` is on `PATH`, or set `FFMPEG_PATH` to its full path in `.env`. In PowerShell, from the project directory:
+Instalează Node.js LTS compatibil din [nodejs.org](https://nodejs.org/en/download). Instalează FFmpeg și adaugă folderul care conține `ffmpeg.exe` în variabila de sistem `PATH`. Închide și redeschide PowerShell, apoi verifică:
 
 ```powershell
-Copy-Item .env.example .env
-npm ci
-npm start
+node --version
+npm --version
+ffmpeg -version
 ```
 
-Edit `.env` before starting the bot. If `.env` already exists, do not overwrite it with the copy command; add or update the needed variables instead.
+Dacă nu vrei să adaugi FFmpeg în `PATH`, vei seta calea completă către `ffmpeg.exe` în `.env`.
 
 ### Fedora Linux
 
-Install Node.js and FFmpeg from your configured Fedora package sources. Then, from the project directory:
+Instalează Node.js compatibil cu `package.json` și FFmpeg din sursele de pachete configurate pe sistem. Apoi verifică:
+
+```bash
+node --version
+npm --version
+ffmpeg -version
+```
+
+Pe alte distribuții Linux sau macOS, instalează aceleași dependențe prin managerul de pachete disponibil pe sistem.
+
+## 4. Descarcă și configurează proiectul
+
+Clonează repository-ul și intră în folderul proiectului:
+
+```bash
+git clone https://github.com/Xboys16/discord-music-bot.git
+cd discord-music-bot
+```
+
+Creează `.env` din șablon și introdu valorile tale. **Nu publica și nu trimite fișierul `.env`.**
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+Linux/macOS:
 
 ```bash
 cp .env.example .env
+nano .env
+```
+
+Completează:
+
+```dotenv
+DISCORD_TOKEN=tokenul_copiat_din_Developer_Portal
+GUILD_ID=id_ul_serverului_discord
+FFMPEG_PATH=ffmpeg
+```
+
+`FFMPEG_PATH=ffmpeg` folosește executabilul din `PATH`. Dacă FFmpeg nu este în `PATH`, înlocuiește cu calea completă, de exemplu `C:\\ffmpeg\\bin\\ffmpeg.exe` în Windows. `FFMPEG_PATH` este opțional; `DISCORD_TOKEN` și `GUILD_ID` sunt obligatorii.
+
+Instalează dependențele și pornește botul:
+
+```bash
 npm ci
 npm start
 ```
 
-Edit `.env` before starting the bot. If `.env` already exists, do not overwrite it with the copy command; add or update the needed variables instead.
+La pornire, botul se autentifică și înregistrează comenzile slash pe serverul indicat de `GUILD_ID`. Lasă terminalul deschis cât timp vrei ca botul să fie online. Pentru a-l opri, folosește `Ctrl+C`.
 
-## Environment variables
+## Comenzi
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `DISCORD_TOKEN` | Yes | Authenticates the bot with Discord. |
-| `GUILD_ID` | Yes | Server where slash commands are registered. |
-| `FFMPEG_PATH` | No | FFmpeg executable path; defaults to `ffmpeg`. |
+| Comandă | Descriere |
+| --- | --- |
+| `/v-ping` | Verifică dacă botul răspunde. |
+| `/v-play melodie` | Redă o căutare sau un link YouTube. |
+| `/v-playfile fisier` | Redă un MP3 încărcat în Discord (max. 25 MB). |
+| `/v-skip` | Sare la următoarea melodie. |
+| `/v-pause` / `/v-resume` | Pune pauză sau reia redarea. |
+| `/v-stop` | Oprește redarea și golește coada. |
+| `/v-queue` | Afișează coada curentă. |
+| `/v-volume nivel` | Setează volumul între 1 și 100. |
+| `/v-join` / `/v-leave` | Conectează sau deconectează botul din canalul vocal. |
+| `/v-files` | Listează MP3-urile din `music/`. |
+| `/v-local melodie` | Redă un MP3 local. |
+| `/v-localqueue melodie` | Adaugă un MP3 local în coadă. |
+| `/v-playlists` | Listează playlisturile locale. |
+| `/v-playlist nume` | Redă un playlist local. |
+| `/v-shuffle` | Amestecă melodiile rămase în coadă. |
+| `/v-loop mod` | Alege repetarea: dezactivată, melodia curentă, coada sau playlistul. |
+| `/v-ghiceste folder` | Pornește jocul de ghicit; folderul este opțional. |
+| `/v-clasament` | Afișează clasamentul jocului. |
+| `/v-stopghicit` | Oprește jocul de ghicit. |
 
-Keep `.env` private. The repository ignores it; `.env.example` contains blank placeholders only.
+## Muzică locală și playlisturi
 
-## Local music
+Botul creează folderul `music/` la prima pornire. Pune MP3-urile direct în acest folder pentru `/v-files`, `/v-local` și `/v-localqueue`. Creează subfoldere pentru playlisturi. Playlisturile acceptă MP3, WAV, FLAC, M4A, OGG și Opus. Fișierele tale audio nu sunt incluse în repository.
 
-The bot creates `music/` when it starts. Put MP3 files directly in that folder for `/v-files`, `/v-local`, and `/v-localqueue`. Create subfolders inside `music/` for playlists; the playlist commands support MP3, WAV, FLAC, M4A, OGG, and Opus files. Music files are not included in the repository.
+## Depanare
 
-## Troubleshooting
+- **Lipsește `DISCORD_TOKEN` sau `GUILD_ID`:** verifică valorile din `.env` și repornește botul.
+- **Token invalid sau login eșuat:** regenerează tokenul din Developer Portal dacă a fost resetat; actualizează `.env` și nu-l publica.
+- **Comenzile slash nu apar:** verifică `GUILD_ID`, scope-ul `applications.commands` la invitație și mesajele din terminal. Repornește botul pentru reînregistrare.
+- **Botul nu se conectează sau nu vorbește:** verifică permisiunile **Connect** și **Speak** în canalul vocal și asigură-te că botul și utilizatorul sunt în același server.
+- **FFmpeg nu pornește:** rulează `ffmpeg -version`; adaugă FFmpeg în `PATH` sau setează `FFMPEG_PATH` la executabil.
+- **Jocul nu detectează răspunsurile:** activează **Message Content Intent** în Developer Portal și repornește botul.
+- **Fișierul local nu apare:** verifică extensia și folderul `music/` sau subfolderul playlistului.
+- **Redarea YouTube eșuează:** consultă eroarea afișată în terminal; accesul și comportamentul surselor externe se pot schimba.
 
-- **Missing environment variable message:** set both `DISCORD_TOKEN` and `GUILD_ID` in `.env`.
-- **FFmpeg could not start:** confirm `ffmpeg -version` works, or set `FFMPEG_PATH` to the executable.
-- **The bot cannot join or play in voice:** check the bot's Connect and Speak permissions in that channel.
-- **The guessing game does not receive guesses:** enable Message Content Intent in the Developer Portal and restart the bot.
-- **A local song or playlist is not listed:** check the spelling, supported file extension, and whether the file is in the expected `music/` folder or playlist subfolder.
-- **YouTube playback fails:** inspect the bot's terminal output for the DisTube or FFmpeg error.
-
-## Development
+## Dezvoltare
 
 ```bash
 npm ci
